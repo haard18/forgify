@@ -1,0 +1,5 @@
+listen_addr = "0.0.0.0:8080"
+database_url = "sqlite://forge.db"
+docker_socket = "/var/run/docker.sock"
+build_dir = "/tmp/forge_builds"
+proxy_endpoint = "http://localhost:2019"

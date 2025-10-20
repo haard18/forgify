@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Forgify Deployment Logs</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+        }
+        h1 {
+            color: #4fc3f7;
+        }
+        #logs {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            padding: 15px;
+            height: 500px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .log-line {
+            margin: 2px 0;
+        }
+        .error {
+            color: #f48771;
+        }
+        .success {
+            color: #a9dc76;
+        }
+        .info {
+            color: #78dce8;
+        }
+        #status {
+            margin: 15px 0;
+            padding: 10px;
+            background: #2d2d30;
+            border-radius: 4px;
+        }
+        .connected {
+            color: #a9dc76;
+        }
+        .disconnected {
+            color: #f48771;
+        }
+        input {
+            background: #3e3e42;
+            border: 1px solid #555;
+            color: #d4d4d4;
+            padding: 8px;
+            width: 400px;
+            font-family: inherit;
+        }
+        button {
+            background: #0e639c;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Forgify Deployment Logs</h1>
+    
+    <div>
+        <input type="text" id="app_id" placeholder="Enter app_id" value="e3f30643-b296-43bf-8783-bf04456fc1b6">
+        <button onclick="connect()">Connect</button>
+        <button onclick="disconnect()">Disconnect</button>
+    </div>
+    
+    <div id="status">
+        Status: <span id="connection_status" class="disconnected">Disconnected</span>
+    </div>
+    
+    <div id="logs"></div>
+
+    <script>
+        let ws = null;
+
+        function connect() {
+            const appId = document.getElementById('app_id').value;
+            if (!appId) {
+                alert('Please enter an app_id');
+                return;
+            }
+
+            disconnect(); // Close existing connection if any
+
+            const wsUrl = `ws://localhost:8080/apps/${appId}/logs`;
+            console.log('Connecting to:', wsUrl);
+
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                console.log('Connected');
+                document.getElementById('connection_status').textContent = 'Connected';
+                document.getElementById('connection_status').className = 'connected';
+            };
+
+            ws.onmessage = (event) => {
+                const logsDiv = document.getElementById('logs');
+                const logLine = document.createElement('div');
+                logLine.className = 'log-line';
+                
+                const text = event.data;
+                
+                // Colorize based on content
+                if (text.includes('❌') || text.includes('Failed') || text.includes('Error')) {
+                    logLine.className += ' error';
+                } else if (text.includes('✅') || text.includes('successfully') || text.includes('completed')) {
+                    logLine.className += ' success';
+                } else if (text.includes('🚀') || text.includes('Starting') || text.includes('Running')) {
+                    logLine.className += ' info';
+                }
+                
+                logLine.textContent = text;
+                logsDiv.appendChild(logLine);
+                logsDiv.scrollTop = logsDiv.scrollHeight;
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                const logsDiv = document.getElementById('logs');
+                const errorLine = document.createElement('div');
+                errorLine.className = 'log-line error';
+                errorLine.textContent = '❌ Connection error occurred\n';
+                logsDiv.appendChild(errorLine);
+            };
+
+            ws.onclose = () => {
+                console.log('Disconnected');
+                document.getElementById('connection_status').textContent = 'Disconnected';
+                document.getElementById('connection_status').className = 'disconnected';
+                const logsDiv = document.getElementById('logs');
+                const closeLine = document.createElement('div');
+                closeLine.className = 'log-line';
+                closeLine.textContent = '\n--- Connection closed ---\n';
+                logsDiv.appendChild(closeLine);
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+
+        // Auto-connect on page load if app_id is provided
+        window.onload = () => {
+            const appId = document.getElementById('app_id').value;
+            if (appId) {
+                // Uncomment to auto-connect
+                // connect();
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+[package]
+name = "forgify"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.8.6", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.7", features = ["sqlite", "runtime-tokio-rustls"] }
+bollard = "0.19.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt"] }
+git2 = "0.20.2"
+uuid = { version = "1", features = ["v4"] }
+config = "0.15.18"
+anyhow = "1.0"
+futures = "0.3"
+tar = "0.4"
+bytes = "1"
+hyper = "1"
+http-body-util = "0.1"
+futures-util = "0.3.31"
